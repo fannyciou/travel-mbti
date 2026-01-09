@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>旅遊人格 MBTI + 推薦｜雄獅旅遊</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background: linear-gradient(to bottom, #f0faff, #fff);
+      margin: 0;
+      padding: 0;
+      color: #333;
+    }
+    .container {
+      max-width: 840px;
+      margin: auto;
+      padding: 2rem 1rem;
+    }
+    h1 {
+      text-align: center;
+      color: #0077b6;
+      font-size: 2rem;
+      margin-bottom: 1rem;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 1.4rem;
+      margin-bottom: 1.4rem;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      position: relative;
+    }
+    label {
+      display: block;
+      margin-top: .8rem;
+    }
+    input[type="radio"] {
+      margin-right: .6rem;
+    }
+    select {
+      width: 100%;
+      padding: .6rem;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      margin-top: .6rem;
+    }
+    .btn {
+      margin-top: 1rem;
+      width: 100%;
+      background: #00b4d8;
+      color: white;
+      border: none;
+      padding: .9rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .btn:hover {
+      background: #0096c7;
+    }
+    #resultCard {
+      text-align: center;
+    }
+    .result-title {
+      font-size: 1.4rem;
+      font-weight: bold;
+      margin-top: 1rem;
+    }
+    .recommendation {
+      background: #e0f7fa;
+      padding: 1rem;
+      margin-top: .8rem;
+      border-radius: 8px;
+      border-left: 4px solid #0077b6;
+    }
+    .trip-example {
+      margin-top: 1rem;
+      background: #fff3e0;
+      padding: .8rem;
+      border-radius: 8px;
+      font-size: .95rem;
+    }
+    a.cta {
+      display: inline-block;
+      margin-top: 1.2rem;
+      background: #0077b6;
+      color: white;
+      padding: .9rem 1.6rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .share-buttons {
+      margin-top: 1.5rem;
+    }
+    .share-buttons a {
+      margin: 0 0.5rem;
+      text-decoration: none;
+      font-weight: bold;
+      color: #0077b6;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🧠 你是哪一種機車旅人？來測！</h1>
+
+    <div id="quiz"></div>
+
+    <div id="prefs" class="card hidden">
+      <label>📍 想去哪一國當背景？</label>
+      <select id="region">
+        <option value="">哪裡有 Wi-Fi 我就去哪</option>
+        <option value="asia">亞洲</option>
+        <option value="europe">歐洲</option>
+        <option value="america">美洲</option>
+        <option value="oceania">澳紐</option>
+      </select>
+
+      <label>💸 你口袋的深度？</label>
+      <select id="budget">
+        <option value="">我有夢但沒錢</option>
+        <option value="low">省到只剩回憶</option>
+        <option value="mid">中產階級的尊嚴</option>
+        <option value="high">我卡刷爆我爽就好</option>
+      </select>
+
+      <label>🗓 你幻想的季節？</label>
+      <select id="season">
+        <option value="">現在只想請假</option>
+        <option value="spring">春天開花也想開溜</option>
+        <option value="summer">夏天熱就要去更熱的</option>
+        <option value="autumn">秋天就適合耍文青</option>
+        <option value="winter">冬天只適合泡湯或消失</option>
+      </select>
+
+      <label>🧑‍🤝‍🧑 你是誰的累贅？</label>
+      <select id="group">
+        <option value="">孤獨是旅行的基本款</option>
+        <option value="solo">自己一個最自由</option>
+        <option value="couple">跟情人甜到膩</option>
+        <option value="family">全家出動不怕吵</option>
+        <option value="friends">朋友揪了不敢不去</option>
+      </select>
+
+      <button class="btn" onclick="generateResult()">✨ 看看我是什麼旅行怪咖 ✨</button>
+    </div>
+
+    <div id="resultCard" class="card hidden">
+      <div class="result-title" id="mbtiName"></div>
+      <div class="recommendation" id="recommendText"></div>
+      <div id="tripExample" class="trip-example"></div>
+      <a class="cta" href="https://www.liontravel.com/category/zh-tw/index" target="_blank">
+        🧳 去雄獅旅遊找我的命定行程
+      </a>
+      <div class="share-buttons">
+        <p>📣 測完別自私，傳給旅伴：</p>
+        <a href="#" id="shareFB" target="_blank">Facebook</a>
+        <a href="#" id="shareLINE" target="_blank">LINE</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: '下飛機第一件事？',
+        options: [
+          '衝超商買限定口味零食',
+          '先自拍假裝來很多次',
+          '開定位找最近的美食',
+          '默默走錯出口再裝鎮定'
+        ],
+        map: ['S', 'N', 'T', 'F']
+      },
+      {
+        q: '選旅伴會選誰？',
+        options: [
+          '不用講就懂的朋友',
+          '能幫我拍照修圖的人',
+          '路癡但有趣的跟屁蟲',
+          '講義氣但不管行程的人'
+        ],
+        map: ['J', 'N', 'P', 'F']
+      },
+      {
+        q: '行程被打亂會？',
+        options: [
+          '直接爆氣重排',
+          '順其自然改吃更多',
+          '開直播抱怨',
+          '根本沒發現行程被打亂'
+        ],
+        map: ['T', 'P', 'E', 'I']
+      },
+      {
+        q: '旅行中最怕？',
+        options: [
+          '手機沒電沒 Wi-Fi',
+          '跟團被趕鴨子上架',
+          '一堆行李還得搬',
+          '每一餐都踩雷'
+        ],
+        map: ['I', 'J', 'F', 'S']
+      },
+      {
+        q: '如果迷路了？',
+        options: [
+          '打開 Google Maps 當忍者龜',
+          '走進咖啡店假裝本地人',
+          '直接加入陌生團混進去',
+          '蹲在路邊等有人救我'
+        ],
+        map: ['T', 'N', 'E', 'F']
+      }
+    ];
+
+    const quizDiv = document.getElementById('quiz');
+    questions.forEach((q, i) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `<p>${i + 1}) ${q.q}</p>`;
+      q.options.forEach((opt, idx) => {
+        const id = `q${i}_${idx}`;
+        card.innerHTML += `<label><input type="radio" name="q${i}" value="${q.map[idx]}"> ${opt}</label>`;
+      });
+      quizDiv.appendChild(card);
+    });
+
+    const prefs = document.getElementById('prefs');
+    quizDiv.insertAdjacentElement('afterend', prefs);
+
+    function generateResult() {
+      let result = '';
+      for (let i = 0; i < questions.length; i++) {
+        const choice = document.querySelector(`input[name="q${i}"]:checked`);
+        if (!choice) return alert(`題目 ${i + 1} 還在放空？選一下好嗎`);
+        result += choice.value;
+      }
+
+      const reg = document.getElementById('region').value;
+      const bud = document.getElementById('budget').value;
+      const sea = document.getElementById('season').value;
+      const grp = document.getElementById('group').value;
+      if (!reg || !bud || !sea || !grp) return alert('欄位都選完再來找我，謝囉');
+
+      document.getElementById('mbtiName').innerText = `你的旅遊人格是：${result} 型｜世界欠你一場旅行`;
+
+      let rec = `你這型，適合在 ${sea} 帶著 ${grp} 一起殺去 ${reg}，
+      ${bud === 'low' ? '路邊攤吃爆' : bud === 'mid' ? '住得舒服吃得飽' : '刷爆信用卡也甘願'}`;
+
+      document.getElementById('recommendText').innerText = rec;
+
+      let tripHtml = '';
+      if (reg === 'asia') tripHtml = '🍜 日本福岡自由行 / 越南河內美食懶人包';
+      if (reg === 'europe') tripHtml = '🎨 法國南部小鎮巡禮 / 挪威峽灣巡航';
+      if (reg === 'america') tripHtml = '🌆 紐約吃播週 / 祕魯馬丘比丘健走團';
+      if (reg === 'oceania') tripHtml = '🏖️ 大洋洲海邊躺平節 / 澳洲袋鼠交朋友體驗';
+      document.getElementById('tripExample').innerText = tripHtml;
+
+      const url = encodeURIComponent(window.location.href);
+      const txt = encodeURIComponent(`我剛測出我是 ${result} 型旅人！你是哪型？`);
+      document.getElementById('shareFB').href = `https://www.facebook.com/sharer/sharer.php?u=${url}&quote=${txt}`;
+      document.getElementById('shareLINE').href = `https://social-plugins.line.me/lineit/share?url=${url}`;
+
+      document.getElementById('resultCard').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
